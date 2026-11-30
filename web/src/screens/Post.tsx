@@ -134,6 +134,7 @@ export function Post({ reference, onPosted, onOpenListing }: Props) {
         found.push("The end date has to be after the start date");
       }
     }
+    if (index === 2 && draft.photos.length === 0) found.push("Add at least one photo");
     return found;
   }
 
@@ -145,11 +146,12 @@ export function Post({ reference, onPosted, onOpenListing }: Props) {
 
   async function submit() {
     const placeProblems = stepProblems(0);
-    const found = [...placeProblems, ...stepProblems(1)];
+    const roomProblems = stepProblems(1);
+    const found = [...placeProblems, ...roomProblems, ...stepProblems(2)];
     setProblems(found);
     if (found.length > 0) {
       // Jump back to whichever step actually has the problem.
-      setStep(placeProblems.length > 0 ? 0 : 1);
+      setStep(placeProblems.length > 0 ? 0 : roomProblems.length > 0 ? 1 : 2);
       return;
     }
 

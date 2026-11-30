@@ -153,7 +153,12 @@ export function seedDefaultGeocodes(): void {
   seedGeocode("700 S Crouse Ave", "Syracuse", "NY", 43.0421, -76.1373);
 }
 
-/** A valid listing body for POST /api/listings. */
+/** A real 1x1 PNG, for listings that need a photo to be accepted. */
+export const PNG_1PX =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+/** A valid listing body for POST /api/listings (TM09-33: includes one photo). */
+
 export function listingPayload(overrides: Record<string, unknown> = {}) {
   return {
     title: "Sunny room near campus",
@@ -174,6 +179,7 @@ export function listingPayload(overrides: Record<string, unknown> = {}) {
     furnished: true,
     privateBath: false,
     amenities: ["Wifi"],
+    photos: [PNG_1PX],
     ...overrides,
   };
 }
