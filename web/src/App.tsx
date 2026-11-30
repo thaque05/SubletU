@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell.tsx";
+import { SsoComplete } from "./screens/SsoComplete.tsx";
+import { SSO_COMPLETE_PATH } from "./auth/sso.ts";
 import { ProtectedRoute } from "./components/ProtectedRoute.tsx";
 import { HOME_PATH, MAP_PATH, POST_PATH, REGISTER_PATH, SAVED_PATH, SIGN_IN_PATH } from "./auth/guard.ts";
 import { Browse } from "./screens/Browse.tsx";
@@ -20,6 +22,7 @@ export function App() {
     <Routes>
       <Route path={SIGN_IN_PATH} element={<SignIn />} />
       <Route path={REGISTER_PATH} element={<Register />} />
+      <Route path={SSO_COMPLETE_PATH} element={<SsoComplete />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path={HOME_PATH} element={<Browse />} />
