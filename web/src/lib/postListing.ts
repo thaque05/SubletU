@@ -141,7 +141,8 @@ export function validateDraft(draft: ListingDraft, photoCount = 0): DraftErrors 
     errors.maxRoommates = "Max roommates must be a whole number between 0 and 20";
   }
 
-  if (photoCount > MAX_PHOTOS) errors.photos = `A listing can have at most ${MAX_PHOTOS} photos`;
+  if (photoCount < 1) errors.photos = "Add at least one photo";
+  else if (photoCount > MAX_PHOTOS) errors.photos = `A listing can have at most ${MAX_PHOTOS} photos`;
 
   return errors;
 }

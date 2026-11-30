@@ -10,7 +10,7 @@
 import "../helpers/env.ts";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { api, seedUser, startTestServer } from "../helpers/http.ts";
+import { PNG_1PX, api, seedUser, startTestServer } from "../helpers/http.ts";
 import type { TestServer } from "../helpers/http.ts";
 import { db, nowIso } from "../../src/db.ts";
 import {
@@ -81,10 +81,10 @@ describe("AC1: the form and POST /api/listings agree on every case", () => {
   for (const [name, change] of CASES) {
     it(name, async () => {
       const draft = { ...VALID, ...change };
-      const formOk = Object.keys(validateDraft(draft)).length === 0;
+      const formOk = Object.keys(validateDraft(draft, 1)).length === 0;
       const res = await api(server, "POST", "/api/listings", {
         token: host.token,
-        body: draftToBody(draft, []),
+        body: draftToBody(draft, [PNG_1PX]),
       });
       if (formOk) {
         assert.equal(res.status, 201, `form accepted it but the server said ${res.status}: ${JSON.stringify(res.body)}`);
@@ -98,11 +98,22 @@ describe("AC1: the form and POST /api/listings agree on every case", () => {
   }
 });
 
+describe("TM09-33: photos are required on both sides", () => {
+  it("the form and POST /api/listings both refuse a listing with no photos", async () => {
+    assert.equal(validateDraft(VALID, 0).photos, "Add at least one photo");
+    const res = await api(server, "POST", "/api/listings", {
+      token: host.token,
+      body: draftToBody(VALID, []),
+    });
+    assert.ok(res.status === 400 || res.status === 422, `got ${res.status}`);
+  });
+});
+
 describe("AC3: the listing is pinned from the typed address", () => {
   it("POST /api/listings geocodes the address; the client sends no coordinates", async () => {
     const res = await api(server, "POST", "/api/listings", {
       token: host.token,
-      body: draftToBody(VALID, []),
+      body: draftToBody(VALID, [PNG_1PX]),
     });
     assert.equal(res.status, 201);
     const listing = res.body.listing as { lat: number; lng: number; geocodeSource: string };

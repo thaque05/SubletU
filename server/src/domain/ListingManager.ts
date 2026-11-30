@@ -209,6 +209,11 @@ export class ListingManager {
     });
 
     const problems = this.validateListing(listing);
+    // TM09-33: a seeker cannot decide without photos, pricing and room details.
+    // Pricing and room details are checked by validateData(); photos are
+    // checked here because only submission has to include them — an update may
+    // legitimately send none and keep the ones already stored.
+    if (decoded.length === 0) problems.push("Add at least one photo");
     if (problems.length > 0) {
       return this.settle("rejected", {
         ok: false,

@@ -10,6 +10,7 @@
  * geocache, so no test ever calls Nominatim.
  */
 import "../helpers/env.ts";
+import { PNG_1PX } from "../helpers/http.ts";
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 import { db, nowIso } from "../../src/db.ts";
@@ -59,7 +60,8 @@ function input(ownerId: string, over: Partial<SubmitListingInput> = {}): SubmitL
     furnished: false,
     privateBath: false,
     amenities: [],
-    photoDataUrls: [],
+    // TM09-33: a listing needs at least one photo to be accepted.
+    photoDataUrls: [PNG_1PX],
     photoUrls: ["https://example.com/photo.jpg"],
     ...over,
   };

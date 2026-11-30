@@ -33,7 +33,7 @@ function baseInput(): SubmitListingInput {
     furnished: true,
     privateBath: false,
     amenities: ["WiFi"],
-    photoDataUrls: [],
+    photoDataUrls: [PNG_1PX],
   };
 }
 
@@ -51,6 +51,14 @@ before(() => {
 });
 
 describe("ListingManager.submitListing", () => {
+  it("rejects a listing with no photos (TM09-33)", async () => {
+    const input = baseInput();
+    input.photoDataUrls = [];
+    const status = await new ListingManager().submitListing(input);
+    assert.equal(status.ok, false);
+    assert.deepEqual(status.problems, ["Add at least one photo"]);
+  });
+
   it("leaves no uploaded files behind when the listing is rejected", async () => {
     const before = uploadedFiles();
     const input = baseInput();

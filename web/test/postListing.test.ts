@@ -40,12 +40,12 @@ export const VALID: ListingDraft = {
   maxRoommates: "2",
 };
 
-const fieldsWithErrors = (d: Partial<ListingDraft>, photos = 0) =>
+const fieldsWithErrors = (d: Partial<ListingDraft>, photos = 1) =>
   Object.keys(validateDraft({ ...VALID, ...d }, photos)).sort();
 
 describe("AC1: validateDraft mirrors ListingManager's rules", () => {
   it("a complete draft has no problems", () => {
-    assert.deepEqual(validateDraft(VALID), {});
+    assert.deepEqual(validateDraft(VALID, 1), {});
   });
 
   it("the empty form flags every required field at once", () => {
@@ -55,6 +55,7 @@ describe("AC1: validateDraft mirrors ListingManager's rules", () => {
       "availableTo",
       "description",
       "monthlyRent",
+      "photos",
       "title",
     ]);
   });
@@ -73,7 +74,7 @@ describe("AC1: validateDraft mirrors ListingManager's rules", () => {
   });
 
   it("description: at least 20 characters", () => {
-    const errors = validateDraft({ ...VALID, description: "Nice room." });
+    const errors = validateDraft({ ...VALID, description: "Nice room." }, 1);
     assert.match(errors.description ?? "", /at least 20 characters/);
   });
 
@@ -91,7 +92,7 @@ describe("AC1: validateDraft mirrors ListingManager's rules", () => {
     assert.deepEqual(fieldsWithErrors({ deposit: "20000" }), []);
     assert.deepEqual(fieldsWithErrors({ deposit: "20001" }), ["deposit"]);
     assert.equal(
-      validateDraft({ ...VALID, deposit: "20001" }).deposit,
+      validateDraft({ ...VALID, deposit: "20001" }, 1).deposit,
       "Deposit looks unrealistic (over $20,000)",
     );
   });
@@ -100,7 +101,7 @@ describe("AC1: validateDraft mirrors ListingManager's rules", () => {
     assert.deepEqual(fieldsWithErrors({ availableFrom: "2027-02-31" }), ["availableFrom"]);
     assert.deepEqual(fieldsWithErrors({ availableTo: "2027-05-15" }), ["availableTo"]);
     assert.match(
-      validateDraft({ ...VALID, availableTo: "2027-05-01" }).availableTo ?? "",
+      validateDraft({ ...VALID, availableTo: "2027-05-01" }, 1).availableTo ?? "",
       /after available-from/,
     );
   });
@@ -111,6 +112,10 @@ describe("AC1: validateDraft mirrors ListingManager's rules", () => {
     assert.deepEqual(fieldsWithErrors({ bathrooms: "0" }), ["bathrooms"]);
     assert.deepEqual(fieldsWithErrors({ bathrooms: "1.5" }), []);
     assert.deepEqual(fieldsWithErrors({ maxRoommates: "21" }), ["maxRoommates"]);
+  });
+
+  it("photos: at least one (TM09-33)", () => {
+    assert.deepEqual(fieldsWithErrors({}, 0), ["photos"]);
   });
 
   it("photos: at most 10 (MAX_PHOTOS_PER_LISTING)", () => {
